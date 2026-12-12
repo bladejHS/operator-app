@@ -7249,65 +7249,78 @@ nvgApply();
 /* 987-mini.js */
 /* Mini-antrenamentul zilnic de 15 minute (2026-12-12): se activează din Azi și rulează pe tot ecranul, cu cronometru,
    bipuri și voce. Fără sărituri și fără genuflexiuni (genunchii), doar greutatea corpului, fără echipament.
-   Trei variante prin rotație (Forță, Motor, Core și mobilitate); azi se poate alege alta.
+   Variantele urmează modulele aplicației (selecția, patrula și marșul, CQB, TCCC), prin rotație; azi se poate alege alta.
    Structura dă exact 15:00: încălzire 4 × 30 s, 11 runde de 40 s lucru + 20 s pauză, revenire 4 × 30 s. */
 const MINI_WARM=[
-  ['Rotiri de brațe','Cercuri mari, înainte apoi înapoi. Umerii jos, respirație liniștită.'],
-  ['Rotiri de șold','Mâinile pe șolduri, cercuri ample în ambele sensuri.'],
-  ['Marș pe loc','Genunchii până la nivelul șoldului, brațele lucrează opus.'],
+  ['Rotiri de brațe','Cercuri mari, înainte apoi înapoi. Umerii jos, ca înainte de echipare.'],
+  ['Scanare 360','Rotiri lente de trunchi și cap, privește peste fiecare umăr ca la verificarea spatelui.'],
+  ['Marș pe loc','Genunchii până la nivelul șoldului, brațele lucrează opus. Pornești patrula ușor.'],
   ['Balans de șold','Spatele drept, împinge șoldurile înapoi și revino. Fără să cobori în genuflexiune.'],
 ];
 const MINI_COOL=[
-  ['Respirația în pătrat','4 secunde inspiri, 4 ții, 4 expiri, 4 ții. Ritmul de după efort.'],
+  ['Respirația tactică','În pătrat, ca în lecții: 4 secunde inspiri, 4 ții, 4 expiri, 4 ții. Așa cobori pulsul după acțiune.'],
   ['Întindere pentru piept','Antebrațul pe tocul ușii, rotește ușor trunchiul în partea opusă. Schimbă la jumătate.'],
   ['Întindere pentru spatele coapsei','În picioare, un călcâi înainte, piciorul întins, apleacă-te din șold cu spatele drept. Schimbă la jumătate.'],
-  ['Poziția copilului','Pe genunchi, șezutul spre călcâie, brațele întinse înainte. Respiră în spate.'],
+  ['Poziția copilului','Pe genunchi, șezutul spre călcâie, brațele întinse înainte. Debriefing în gând: ce a mers azi?'],
 ];
 const MINI_PLANS={
-  forta:{t:'Forță',ic:'dumb',sub:'Împingere, lanțul posterior și trunchiul',work:[
-    ['Flotări înclinate','Mâinile pe o bancă, masă sau perete. Corpul o linie, coboară controlat 2 secunde.'],
-    ['Pod de fesieri','Pe spate, tălpile pe sol. Ridică bazinul și strânge fesierii o secundă sus.'],
-    ['Superman Y-T-W','Pe burtă, ridică brațele în Y, apoi T, apoi W. Omoplații strânși, privirea în sol.'],
-    ['Plank cu atingeri de umăr','Pe palme, picioarele depărtate. Atinge umărul opus fără să legeni bazinul.'],
-    ['Flotări lente 3-1-3','3 secunde jos, o pauză, 3 secunde sus. Pe genunchi dacă forma cedează.'],
-    ['Pod pe un picior','Un picior întins, împinge din călcâiul celuilalt. Schimbă la jumătate.'],
-    ['Dead bug','Pe spate, brațul și piciorul opus coboară încet. Lombarul lipit de sol.'],
-    ['Flotări înclinate','A doua serie: aceeași formă, încearcă o repetare în plus.'],
-    ['Superman cu menținere','Brațele și picioarele sus, ține 3 secunde, coboară. Repetă.'],
-    ['Plank pe antebrațe','Coatele sub umeri, abdomenul și fesierii strânși. Respiră scurt.'],
-    ['Pod de fesieri','Ultima: ritm constant, pauză sus la fiecare repetare.'],
+  selectie:{t:'Selecție',ic:'flag',sub:'Probele testului fizic: flotări, abdomene, trunchi',work:[
+    ['Flotări în ritm de test','Ca la probă: pieptul aproape de sol, corpul o linie, brațele întinse sus. La bancă sau pe genunchi dacă forma cedează. Numără-le.'],
+    ['Abdomene','Genunchii îndoiți, tălpile pe sol, mâinile la piept. Urci până atingi coapsele, cobori controlat.'],
+    ['Plank pe antebrațe','Proba de trunchi: coatele sub umeri, fesierii strânși, bazinul nemișcat.'],
+    ['Sprawl fără săritură','Mâinile jos, pășești înapoi în plank câte un picior, pieptul spre sol, revii pas cu pas.'],
+    ['Superman cu menținere','Pe burtă, brațele și picioarele sus, ține 3 secunde, coboară. Spatele care duce rucsacul.'],
+    ['Flotări cu priză îngustă','Mâinile sub piept, coatele pe lângă corp. La bancă dacă e prea greu.'],
+    ['Flutter kicks','Pe spate, mâinile sub fese, picioarele întinse bat mărunt, alternativ. Lombarul lipit.'],
+    ['Mers de urs','Patru pași înainte, patru înapoi, genunchii la 3 cm de sol, spatele plat ca o masă.'],
+    ['Flotări în ritm de test','Seria a doua. Ține minte numărul: săptămâna viitoare, una în plus.'],
+    ['Plank lateral alternat','20 de secunde pe o parte, 20 pe cealaltă. Pe genunchi dacă e prea greu.'],
+    ['Abdomene: ultimul minut de probă','Tempo constant până la capăt, fără să tragi de ceafă.'],
   ]},
-  motor:{t:'Motor',ic:'pulse',sub:'Puls sus fără sărituri: box în gol și pași',work:[
-    ['Marș rapid cu genunchii sus','Brațele pompează, ritm cât poți ține 40 de secunde.'],
-    ['Box în gol: directe','Garda sus, directe stânga-dreapta, revino mereu în gardă.'],
-    ['Mountain climbers lenți','În plank, aduci câte un genunchi spre piept. Fără să sari.'],
-    ['Pași laterali cu directe','Doi pași în lateral, două directe, schimbi sensul.'],
-    ['Box în gol: croșee','Rotește din șold și din piciorul din spate, nu doar din braț.'],
-    ['Bear hold','În patru labe, genunchii la 3 cm de sol. Ține și respiră.'],
-    ['Pas lateral larg (patinaj fără săritură)','Pas mare în lateral, coboară puțin pe piciorul de sprijin, schimbă.'],
-    ['Box în gol: uppercut + eschivă','Uppercut, apoi eschivă laterală din trunchi. Ritm continuu.'],
-    ['Marș cu brațele sus','Brațele întinse deasupra capului, marș alert pe loc.'],
+  patrula:{t:'Patrulă',ic:'pulse',sub:'Marș, târâre și deplasare: motorul de teren, fără sărituri',work:[
+    ['Marș de patrulă','Marș rapid pe loc, genunchii sus, brațele pompează ca sub rucsac. Respiră pe nas cât poți.'],
+    ['Târâre înaltă','Pe antebrațe și genunchi (pe o saltea), înaintezi cu mâna și genunchiul opus, capul jos. Fără loc: înainte și înapoi.'],
+    ['Pas lateral de patrulă','Pas larg în lateral, ușor aplecat, privirea scanează sectorul din față.'],
+    ['Mers de urs','Deplasare joasă, genunchii la 3 cm de sol, spatele plat. Înainte și înapoi.'],
+    ['Mountain climbers lenți','Ca la urcarea unei pante: genunchiul spre piept, alternativ, fără să sari.'],
+    ['Culcat — sus','Din picioare pe un genunchi, apoi culcat pe burtă, apoi înapoi în picioare, controlat. Ca la salt-ul de patrulă, fără să te arunci.'],
+    ['Marș cu brațele sus','Brațele deasupra capului, ca la trecerea unui vad cu echipamentul sus. Marș alert.'],
+    ['Târâre joasă','Culcat pe burtă, înaintezi trăgând din antebrațe, corpul lipit de sol, capul jos.'],
+    ['Marș pe vârfuri','Pași scurți pe vârfuri: gambele și gleznele pentru teren denivelat.'],
     ['Plank cu pași laterali','În plank pe palme, mâna și piciorul fac un pas în lateral, apoi înapoi.'],
-    ['Rafală finală: directe rapide','Directe scurte, cât de repede poți, 40 de secunde.'],
+    ['Marș forțat','Ultimele 40 de secunde: ritmul maxim de marș, ca ultimul kilometru până la punctul de adunare.'],
   ]},
-  core:{t:'Core și mobilitate',ic:'target',sub:'Trunchi stabil și șolduri libere',work:[
-    ['Dead bug','Brațul și piciorul opus coboară, lombarul rămâne lipit.'],
-    ['Bird dog','În patru labe, brațul și piciorul opus întinse, pauză 2 secunde.'],
-    ['Plank lateral, stânga','Pe antebraț, corpul o linie. Pe genunchi dacă e prea greu.'],
-    ['Plank lateral, dreapta','Aceeași formă pe partea cealaltă.'],
-    ['Good morning (balans de șold)','Mâinile la ceafă, spatele drept, coboară trunchiul din șold.'],
-    ['Pod de fesieri cu menținere','Sus 5 secunde, jos, repetă.'],
-    ['Hollow hold cu genunchii îndoiți','Pe spate, umerii și picioarele ușor ridicate, lombarul jos.'],
-    ['Pisica-cămila','În patru labe, rotunjește și arcuiește spatele, încet, cu respirația.'],
-    ['Cel mai bun stretch','Fandare joasă cu genunchiul din spate pe sol, rotește trunchiul spre piciorul din față. Schimbă la jumătate.'],
-    ['Plank pe antebrațe','Abdomenul strâns, bazinul nemișcat.'],
-    ['Superman cu menținere','Ridică, ține 3 secunde, coboară.'],
+  cqb:{t:'CQB',ic:'shield',sub:'Poziția de tragere, pivoturi și umeri care țin arma sus',work:[
+    ['Poziția de tragere, menținută','Picioarele la lățimea umerilor, genunchii moi, trunchiul ușor înainte, brațele întinse pe o armă imaginară. Ține și respiră.'],
+    ['Low ready → high ready','Din poziția de tragere cobori brațele la 45°, apoi le ridici la linia ochilor. Controlat, fără să ridici umerii.'],
+    ['Pivoturi 90°','În poziție, pivotezi pe vârful piciorului spre dreapta, revii, apoi spre stânga. Brațele rămân pe țintă.'],
+    ['Plank cu atingeri de umăr','Mâna liberă atinge umărul opus, bazinul nu se leagănă: stabilitatea din spatele unui adăpost.'],
+    ['Deplasare în stivă','Pași scurți înainte și înapoi, tălpile aproape de sol, trunchiul nemișcat, brațele pe țintă.'],
+    ['Scanare 360 în poziție','Brațele pe țintă, rotește trunchiul stânga-dreapta și privește peste umăr. Șoldurile stabile.'],
+    ['Flotări înclinate','Mâinile pe o bancă sau perete. Împingerea care ține arma stabilă la recul.'],
+    ['Poziția în genunchi','Din picioare pui un genunchi jos (pe o pernă), brațele pe țintă, apoi te ridici. Alternezi piciorul. Sprijin de perete dacă genunchii protestează.'],
+    ['Superman Y-T-W','Pe burtă, brațele în Y, T, apoi W. Omoplații strânși: umerii care rezistă la o intrare lungă.'],
+    ['Plank lateral alternat','20 de secunde pe o parte, 20 pe cealaltă. Trunchiul pentru tragerea pe lângă adăpost.'],
+    ['Poziția de tragere, ultima','Brațele întinse pe țintă 40 de secunde, cu respirația tactică. Umerii jos.'],
+  ]},
+  salvare:{t:'Salvare',ic:'aid',sub:'TCCC: extragere, ridicare și trunchi sub efort',work:[
+    ['Mers de crab înapoi','Șezut, palmele în spate, șoldurile sus, mergi înapoi. Ca la tragerea unui rănit spre adăpost.'],
+    ['Pod de fesieri','Pe spate, tălpile pe sol, bazinul sus, pauză o secundă. Șoldurile care ridică rănitul.'],
+    ['Mers de urs spre rănit','Deplasare joasă, genunchii la 3 cm de sol, capul jos, ca sub foc.'],
+    ['Plank cu atingere de coapsă','Pe palme, o mână atinge coapsa opusă, ca la garoul pus cu o singură mână. Bazinul nemișcat.'],
+    ['Balans de șold','Mâinile la ceafă, spatele drept, coboară trunchiul din șold. Ridicarea începe din șold, nu din spate.'],
+    ['Compresii în ritm RCP','Pe o pernă, brațele drepte, împingi din trunchi, 100–120 pe minut. Ritmul din lecția de prim ajutor.'],
+    ['Superman cu menținere','Ridică, ține 3 secunde, coboară. Spatele pentru tracțiunea de evacuare.'],
+    ['Dead bug','Brațul și piciorul opus coboară încet, lombarul lipit. Trunchiul care îți protejează spatele când tragi.'],
+    ['Mers de crab înapoi','A doua tragere: pași scurți, șoldurile sus până la capăt.'],
+    ['Pod pe un picior','Un picior întins, împinge din călcâiul celuilalt. Schimbă la jumătate.'],
+    ['Hollow hold cu genunchii îndoiți','Umerii și picioarele ușor ridicate, lombarul jos. Ultimele 40 de secunde, calm.'],
   ]},
 };
-const MINI_KEYS=['forta','motor','core'];
+const MINI_KEYS=['selectie','patrula','cqb','salvare'];
 const miniState=()=>S.mini||(S.mini={on:false,days:{},pick:{}});
 const miniDayIdx=(d=new Date())=>Math.floor((d-new Date(2026,0,1))/864e5);
-function miniToday(){const m=miniState(),t=ymd();return m.pick&&m.pick[t]&&MINI_PLANS[m.pick[t]]?m.pick[t]:MINI_KEYS[((miniDayIdx()%3)+3)%3]}
+function miniToday(){const m=miniState(),t=ymd();return m.pick&&m.pick[t]&&MINI_PLANS[m.pick[t]]?m.pick[t]:MINI_KEYS[((miniDayIdx()%MINI_KEYS.length)+MINI_KEYS.length)%MINI_KEYS.length]}
 function miniSteps(key){
   const p=MINI_PLANS[key],s=[];
   MINI_WARM.forEach(([n,c])=>s.push({n,c,sec:30,k:'warm'}));
@@ -7324,7 +7337,7 @@ const miniDoneToday=()=>!!miniState().days[ymd()];
 function miniCardHTML(){
   const m=miniState();
   if(!m.on)return `<div class="card mini-card"><div class="mini-off"><img class="mk" src="${MARK}" alt=""><div class="sp"><small class="mu">Nou · 15 minute pe zi</small><h3 style="margin-top:2px">Mini-antrenamentul zilnic</h3>
-    <p class="mu" style="margin:6px 0 0">Forță, motor sau trunchi, pe rând. Fără sărituri și fără genuflexiuni, fără echipament. Cronometru, bipuri și voce.</p></div></div>
+    <p class="mu" style="margin:6px 0 0">Selecție, patrulă, CQB sau salvare, pe rând, din lecțiile aplicației. Fără sărituri și fără genuflexiuni, fără echipament. Cronometru, bipuri și voce.</p></div></div>
     <button class="btn blk mt" data-mini-on>${ic('flame','s')} Activează antrenamentul de 15 minute</button></div>`;
   const key=miniToday(),p=MINI_PLANS[key],done=miniDoneToday(),st=miniStreak();
   return `<div class="card mini-card${done?'':' hl'}"><div class="mini-h"><span class="ico d">${ic(p.ic)}</span><div class="sp"><small>Mini-antrenament · 15:00</small><h3>${esc(p.t)}</h3><span class="mu" style="font-size:.88rem">${esc(p.sub)}</span></div>
