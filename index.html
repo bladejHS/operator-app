@@ -5734,7 +5734,7 @@ function engineHTML(){
   const mini=Object.keys(miniState().days).length,ms=miniStreak();
   return `<div class="card"><div class="row"><div class="sp"><h3>Motorul hibrid</h3><small class="mu">Ce ai construit până azi</small></div></div>
     <div class="hx-eng mt"><div><h4>${ic('brain','s')} Capacitate tactică</h4><p>Lecții: ${ld} din ${lt}<br>Module încheiate: ${mods}<br>Teste: ${Object.keys(S.quiz||{}).length}</p><div class="prog"><i style="width:${(ld/lt*100).toFixed(1)}%"></i></div></div>
-    <div><h4>${ic('flame','s')} Capacitate fizică</h4><p>Mini-antrenamente: ${mini}<br>Minute în 7 zile: ${min}<br>Serie: ${ms} ${ms===1?'zi':'zile'}</p><div class="prog"><i style="width:${Math.min(100,min/105*100).toFixed(1)}%"></i></div></div></div></div>`;
+    <div><h4>${ic('sight','s')} Dry fire</h4><p>Sesiuni de dry fire: ${mini}<br>Minute în 7 zile: ${min}<br>Serie: ${ms} ${ms===1?'zi':'zile'}</p><div class="prog"><i style="width:${Math.min(100,min/105*100).toFixed(1)}%"></i></div></div></div></div>`;
 }
 
 route(/^azi$/,()=>{
@@ -7251,73 +7251,73 @@ nvgApply();
 /* 987-mini.js */
 /* Mini-antrenamentul zilnic de 15 minute (2026-12-12): dry fire cu pistolul, fără muniție, pornit din Azi, pe tot ecranul,
    cu cronometru, bipuri și voce. Înainte de fiecare pornire trece prin safetyGate (verificarea armei, muniția în altă cameră).
-   Rundele de efort cer arma în toc, ca pulsul să urce fără ca mâinile să fie pe armă; fără sărituri și fără genuflexiuni (genunchii).
+   Din 2026-12-13 e doar dry fire: fiecare rundă e un exercițiu cu arma, fără efort fizic între ele.
    Patru variante după lecțiile din modulul Pistolul tactic, prin rotație; azi se poate alege alta.
    Structura dă exact 15:00: încălzire 4 × 30 s, 11 runde de 40 s lucru + 20 s pauză, revenire 4 × 30 s. */
 const MINI_WARM=[
-  ['Rotiri de brațe','Cercuri mari, înainte apoi înapoi. Arma e în toc sau pe masă, țeava spre zona sigură.'],
+  ['Verificarea zonei','Punctul e pe un perete care ar opri un glonț, nicio muniție în cameră. Spui cu voce tare: „arma e descărcată, încep antrenamentul”.'],
   ['Încheieturi și degete','Rotiri de încheieturi, strângi tare pumnii și deschizi larg degetele. Mâinile pentru priză.'],
-  ['Marș pe loc','Genunchii până la nivelul șoldului, brațele lucrează opus.'],
   ['Poziția de tragere, fără armă','Picioarele la lățimea umerilor, genunchii moi, trunchiul ușor înainte, mâinile împreunate în prezentare. Respiră.'],
+  ['Priza în gol','Mâinile împreunate pe o armă imaginară: mâna slabă strânge mai tare, degetul arătător liber. De mai multe ori, până devine automat.'],
 ];
 const MINI_COOL=[
   ['Antrenament încheiat','Spune cu voce tare „antrenament încheiat” și pune arma deoparte. Fără „încă o apăsare”: de aici, arma se tratează ca încărcată.'],
   ['Respirația tactică','În pătrat: 4 secunde inspiri, 4 ții, 4 expiri, 4 ții. Pulsul coboară.'],
   ['Întindere pentru antebrațe','Brațul întins, palma în sus, tragi ușor degetele spre tine, apoi cu palma în jos. Schimbă la jumătate.'],
-  ['Întindere pentru piept','Antebrațul pe tocul ușii, rotește ușor trunchiul în partea opusă. Schimbă la jumătate.'],
+  ['Debrief','Spune-ți un lucru care a mers bine azi și unul pe care îl lucrezi mâine.'],
 ];
 const MINI_PLANS={
   tragaci:{t:'Trăgaciul',ic:'sight',sub:'Priza, poziția 3 la 4 și apăsarea lină pe punct',work:[
     ['Poziția 3 la 4, fără apăsare','Din poziția 3 împingi arma pe o șină spre punctul de pe perete, cătarea ajunge pe punct exact când brațele ajung la capăt. Revii. Încet și corect, degetul afară.'],
     ['Apăsarea lină','Prezentare completă, iei jocul și apeși lin. La clic cătarea nu trebuie să tresară. La pistoalele cu percutor tragi scurt închizătorul ca să rearmezi.'],
-    ['Flotări înclinate, arma în toc','Mâinile pe o bancă sau perete. 40 de secunde: brațele obosesc ca după stres.'],
-    ['Apăsarea după efort','Mâinile tremură: prezinți și apeși lin. Cătarea stă pe punct sau tresare? Spune-ți cinstit.'],
+    ['Priza 60/40','Mâna slabă strânge mai tare decât mâna armei, degetul arătător rămâne liber. Prezinți și apeși: doar degetul se mișcă, restul mâinii stă.'],
+    ['Moneda pe înălțător','Dacă arma permite, o monedă pe înălțător. Prezinți și apeși lin: moneda nu trebuie să cadă.'],
     ['Focul lent, ochit','Fiecare fundament trecut în revistă: poziție, priză, cătare, apăsare, menținere. Cel mult 5–7 secunde cu brațele întinse, altfel revii la 3.'],
     ['Doar cu mâna armei','Prezentare și apăsare lină doar cu mâna dominantă, cealaltă la piept.'],
-    ['Plank pe antebrațe, arma în toc','Coatele sub umeri, fesierii strânși, bazinul nemișcat.'],
+    ['Resetul trăgaciului','După clic ții trăgaciul apăsat, rearmezi, apoi eliberezi doar până simți resetul și apeși din nou. Degetul rămâne pe trăgaci între apăsări.'],
     ['Doar cu cealaltă mână','Ca un rănit la mâna armei: muți arma cu grijă, țeava spre zona sigură, prezinți și apeși cu mâna slabă.'],
-    ['Superman cu menținere, arma în toc','Pe burtă, brațele și picioarele sus 3 secunde, coboară. Umerii care țin arma sus.'],
+    ['Ambii ochi deschiși','Prezinți cu ambii ochi deschiși, focalizat pe înălțător, punctul de pe perete ușor neclar. Apeși lin.'],
     ['Apăsarea cu menținere','Apeși lin, ții trăgaciul apăsat și cătarea pe punct o secundă după clic. Abia apoi eliberezi până la reset.'],
     ['Încheie pe un succes','Cinci apăsări perfecte, încet. Ultima impresie rămâne.'],
   ]},
   scos:{t:'Scosul',ic:'target',sub:'Scosul în patru pași, întoarcerile și ce faci după',work:[
     ['Scosul în patru pași, încet','Mâna pe armă cu priza corectă, arma iese spre amenințare, mâinile se întâlnesc, prezentarea completă. Atât de încet încât să fie perfect.'],
     ['Scosul și o apăsare','Degetul intră pe trăgaci doar când ești pe țintă și ai decis. Apeși lin, revii la 3, înapoi în toc fără grabă.'],
-    ['Marș rapid pe loc, arma în toc','Genunchii sus, brațele pompează. Pulsul urcă pentru runda următoare.'],
-    ['Scosul cu pulsul sus','Același scos, aceeași priză. Viteza vine din mai puține mișcări, nu din mișcări grăbite.'],
+    ['Scosul fără să privești','Privirea rămâne pe punct: mâna găsește arma și priza corectă din prima. Verifici cătarea abia în prezentare.'],
+    ['Scosul puțin mai rapid','Aceeași mișcare, același traseu. Viteza vine din mai puține mișcări, nu din mișcări grăbite. Dacă priza iese greșit, încetinești.'],
     ['Întoarceri de 90°','Percepi (întorci capul), recunoști, pivotezi pe pernuța piciorului spre care te întorci. Țeava ajunge orizontală doar când ești orientat. Alternezi părțile.'],
     ['După angajare','Prezentare și apăsare, inspiri, cobori țeava 2–3 cm, întorci capul stânga-dreapta, revii la 3, verifici starea armei, privești peste umeri.'],
-    ['Mountain climbers lenți, arma în toc','În plank, genunchiul spre piept, alternativ, fără să sari.'],
+    ['Înapoi în toc','Încet și privind, degetul afară, haina dată la o parte cu mâna slabă. La pus în toc nu te grăbești niciodată.'],
     ['Întoarceri de 180°','Capul se întoarce primul, corpul urmează în aceeași parte. Scosul pornește în timpul întoarcerii, țeava nu mătură spre tine.'],
     ['Scosul în genunchi','Un genunchi pe o pernă, scoți și prezinți, apoi te ridici cu arma în poziția 3. Sprijin de perete dacă genunchii protestează.'],
-    ['Plank lateral alternat, arma în toc','20 de secunde pe o parte, 20 pe cealaltă.'],
+    ['Scosul de pe scaun','Așezat, scoți fără ca țeava să treacă peste picioare, prezinți și apeși, apoi te ridici cu arma în poziția 3.'],
     ['Încheie pe un succes','Trei scoase perfecte, încet, cu scanarea de după.'],
   ]},
   reincarcare:{t:'Reîncărcări',ic:'layers',sub:'Încărcătoare goale: rapidă, tactică și incidentele',work:[
     ['Reîncărcarea rapidă, încet','Închizătorul blocat în spate, încărcător gol. Scoți încărcătorul, aduci arma în linia ochi–țeavă–țintă, „bagi ața în ac”, palma tare, închizi închizătorul.'],
     ['Reîncărcarea tactică','Țeava și ochii spre zonă, degetul afară. Scoți unul nou, îl prinzi pe cel vechi în aceeași mână, îl fixezi pe cel nou, iar cel parțial merge în buzunar, separat.'],
-    ['Flotări înclinate, arma în toc','Brațele grele, ca mâinile care tremură sub stres.'],
-    ['Reîncărcarea rapidă cu pulsul sus','Aceeași mișcare, aceeași ordine. Încărcătorul nu se bagă invers și nu se scapă.'],
+    ['Încărcătorul la brâu','Mâna slabă găsește încărcătorul fără să privești, cu arătătorul întins pe fața lui. Îl aduci la armă în același traseu de fiecare dată.'],
+    ['Ochii pe zonă','Reîncărcarea rapidă cu privirea pe punct: arma vine în câmpul vizual doar cât să introduci încărcătorul.'],
     ['Bate — trage — gata','Apeși, clic. Degetul afară, bați talpa încărcătorului, tragi închizătorul complet înapoi și îl lași să plece, prezinți din nou.'],
     ['Încărcătorul care nu cade','Îl smulgi: împingi cu marginea celui nou în talpa celui blocat sau îl tragi afară cu inelarul și degetul mic.'],
-    ['Mers de urs, arma în toc','Genunchii la 3 cm de sol, patru pași înainte, patru înapoi.'],
+    ['Alimentarea dublă, simulată','Blochezi închizătorul în spate, smulgi încărcătorul, tragi închizătorul de trei ori, introduci un încărcător, închizi și prezinți.'],
     ['Reîncărcarea în genunchi','Un genunchi pe o pernă, arma în linia ochilor, reîncărcarea rapidă. Te ridici cu arma în poziția 3.'],
-    ['Superman Y-T-W, arma în toc','Pe burtă, brațele în Y, T, apoi W. Omoplații strânși.'],
-    ['Bate — trage — gata după efort','Respiră o dată, apoi soluția completă, din prima. Un incident se rezolvă 100% din cazuri.'],
+    ['Reîncărcarea cu o mână','Ca un rănit: arma prinsă între genunchi sau sub braț, țeava spre zona sigură, introduci încărcătorul și eliberezi închizătorul.'],
+    ['Bate — trage — gata, din prima','O respirație, apoi soluția completă fără ezitare. Un incident se rezolvă 100% din cazuri.'],
     ['Încheie pe un succes','Trei reîncărcări rapide perfecte, încet.'],
   ]},
-  stres:{t:'Stres',ic:'pulse',sub:'Efort, apoi scos și apăsare: tehnica cu inima bătând tare',work:[
-    ['Marș, apoi scosul','20 de secunde marș rapid cu genunchii sus, apoi scosul și o apăsare lină. Repetă până la bip.'],
+  stres:{t:'Presiune',ic:'pulse',sub:'Decizie, deplasare și ținte multiple: tehnica atunci când contează',work:[
+    ['Scosul la comandă','Îți spui în gând „acum”, scoți și apeși. Între repetări, mâinile jos și relaxate, ca să nu anticipezi.'],
     ['Respirația tactică în poziția 3','Arma în poziția 3, respiri în pătrat; pe un expir prezinți și apeși.'],
-    ['Sprawl fără săritură, arma în toc','Mâinile jos, pășești înapoi în plank câte un picior, revii pas cu pas.'],
-    ['Scosul după sprawl','Mâinile încă tremură: scos, prezentare, apăsare lină, scanare.'],
+    ['Două ținte','Două puncte pe perete, la un metru. Prezinți pe primul și apeși, muți întâi privirea, apoi arma pe al doilea și apeși.'],
+    ['Decizia','Un punct și un pătrat pe perete. Alegi în gând care e amenințarea. Pe pătrat nu apeși: degetul rămâne afară.'],
     ['Pași laterali, oprire și scos','Trei pași în lateral, te oprești în poziție, scoți și apeși. Schimbi sensul.'],
-    ['Reîncărcarea rapidă cu pulsul sus','Încărcător gol, închizătorul în spate. Ochii pe zonă, arma în linia ochilor.'],
-    ['Mers de urs, arma în toc','Deplasare joasă, înainte și înapoi.'],
+    ['Reîncărcarea rapidă sub presiune','Încărcător gol, închizătorul în spate. Ochii pe zonă, arma în linia ochilor, fără grabă inutilă.'],
+    ['Înaintare în poziția 3','Pași mici, călcâi–vârf, arma în poziția 3. Te oprești, prezinți, apeși, scanezi.'],
     ['Întoarcere de 180° și scos','Capul primul, pivot, scosul în timpul întoarcerii, apăsare lină.'],
-    ['Bate — trage — gata cu pulsul sus','Clic: degetul afară, bate, trage, prezintă din nou.'],
+    ['Bate — trage — gata, fără ezitare','Clic: degetul afară, bate, trage, prezintă din nou.'],
     ['Scosul în genunchi','Un genunchi pe o pernă, scoți și apeși, te ridici cu arma în poziția 3.'],
-    ['Încheie pe un succes','Pulsul coboară: trei scoase perfecte, încet, cu scanarea de după.'],
+    ['Încheie pe un succes','Trei scoase perfecte, încet, cu scanarea de după.'],
   ]},
 };
 const MINI_KEYS=['tragaci','scos','reincarcare','stres'];
@@ -7340,7 +7340,7 @@ const miniDoneToday=()=>!!miniState().days[ymd()];
 function miniCardHTML(){
   const m=miniState();
   if(!m.on)return `<div class="card mini-card"><div class="mini-off"><img class="mk" src="${MARK}" alt=""><div class="sp"><small class="mu">Nou · 15 minute pe zi</small><h3 style="margin-top:2px">Mini-antrenamentul zilnic</h3>
-    <p class="mu" style="margin:6px 0 0">Dry fire cu pistolul, fără muniție: trăgaciul, scosul, reîncărcările și tragerea sub stres, pe rând. Între serii, efort cu arma în toc, fără sărituri și fără genuflexiuni. Cronometru, bipuri și voce.</p></div></div>
+    <p class="mu" style="margin:6px 0 0">Doar dry fire cu pistolul, fără muniție: trăgaciul, scosul, reîncărcările și presiunea, pe rând. Fiecare rundă e un exercițiu cu arma. Cronometru, bipuri și voce.</p></div></div>
     <button class="btn blk mt" data-mini-on>${ic('flame','s')} Activează antrenamentul de 15 minute</button></div>`;
   const key=miniToday(),p=MINI_PLANS[key],done=miniDoneToday(),st=miniStreak();
   return `<div class="card mini-card${done?'':' hl'}"><div class="mini-h"><span class="ico d">${ic(p.ic)}</span><div class="sp"><small>Mini-antrenament · 15:00</small><h3>${esc(p.t)}</h3><span class="mu" style="font-size:.88rem">${esc(p.sub)}</span></div>
