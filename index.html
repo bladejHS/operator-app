@@ -824,6 +824,8 @@ input[type=text],input[type=number],input[type=search],input[type=date],select,t
 .mini-week i{display:grid;place-items:center;height:30px;border-radius:9px;background:rgba(255,255,255,.04);font:700 semi-condensed .7rem/1 var(--fd);letter-spacing:.06em;color:var(--mu2);font-style:normal}
 .mini-week i.y{background:rgba(var(--acrgb),.16);color:var(--ac);box-shadow:inset 0 0 0 1px rgba(var(--acrgb),.4)}
 .mini-week i.t{box-shadow:inset 0 0 0 1px var(--or);color:var(--tx)}
+.mini-card .chips{flex-wrap:wrap;overflow:visible}
+.mini-lbl{display:block;margin:12px 0 6px;font:700 semi-condensed .72rem/1.2 var(--fd);letter-spacing:.16em;text-transform:uppercase}
 .mini-off{display:flex;align-items:center;gap:14px}
 .mini-off .mk{width:64px;height:64px;flex:none}
 
@@ -6336,7 +6338,7 @@ function rankOf(n){let r=RANKS[0][1];RANKS.forEach(([k,t])=>{if(n>=k)r=t});retur
 function week7(){let n=0;const d=new Date();for(let i=0;i<7;i++){if(S.habit[ymd(d)])n++;d.setDate(d.getDate()-1)}return n}
 function protoItems(){
   const it=[],pd=planDay(),p=PLAN30[pd],t=ymd();
-  if(miniState().on){const k=miniToday();it.push({t:'Mini-antrenament: '+MINI_PLANS[k].t,s:'15 min · dry fire, fără muniție',done:miniDoneToday(),act:'mini'})}
+  if(miniState().on){const mp=miniPlan();it.push({t:'Dry fire: '+mp.sub,s:mp.min+' min · fără muniție',done:miniDoneToday(),act:'mini'})}
   if(S.plan.start&&p){const doneToday=Object.values(S.plan.done).includes(t);it.push({t:'Provocarea, ziua '+(doneToday?pd:pd+1),s:doneToday?'Bifată azi':p.t,done:doneToday,go:p.tool?toolLink(p.tool):p.les?'#/lectie/'+p.les:'#/azi'})}
   const due=rDue().length,revd=Object.values(S.fsrs).filter(v=>v.last===t).length,learnt=Object.values(S.fk).filter(d=>d===t).length,nx=cnext();
   if(due)it.push({t:'Recapitulare: '+plural(due,'fișă','fișe'),s:'Doar conținut verificat',done:false,go:'#/recap'});
@@ -6350,7 +6352,7 @@ function protoHTML(){
   const it=protoItems(),done=it.filter(x=>x.done).length,pct=Math.round(done/it.length*100),now=it.findIndex(x=>!x.done);
   const li=it.map((x,i)=>`<li class="${x.done?'done':i===now?'now':''}"><i></i><b>${pad(i+1)}. ${esc(x.t)}</b><span>${esc(x.s)} · <em class="${x.done?'st-done':i===now?'st-now':'st-next'}">${x.done?'Finalizat ✓':i===now?'Acum':'Urmează'}</em></span></li>`).join('');
   const nx=it[now];
-  const btn=nx?`<button class="btn blk" data-proto="${now}">${ic(nx.act==='mini'?'play':'chev','s')} ${nx.act==='mini'?'Începe mini-antrenamentul':nx.act==='log'?'Notează sesiunea':'Continuă: '+esc(nx.t.split(':')[0])}</button>`:`<button class="btn g blk" data-log2>${ic('check','s')} Tot protocolul e făcut</button>`;
+  const btn=nx?`<button class="btn blk" data-proto="${now}">${ic(nx.act==='mini'?'play':'chev','s')} ${nx.act==='mini'?'Începe antrenamentul de dry fire':nx.act==='log'?'Notează sesiunea':'Continuă: '+esc(nx.t.split(':')[0])}</button>`:`<button class="btn g blk" data-log2>${ic('check','s')} Tot protocolul e făcut</button>`;
   return `<div class="card hx-proto"><h3>Protocolul de azi · ${esc(ZILE[new Date().getDay()])}</h3><ol class="hx-tl">${li}</ol>
     <div class="hx-pg"><span>Progres</span><b>${pct}% finalizat</b></div><div class="prog"><i style="width:${pct}%"></i></div><div class="mt">${btn}</div></div>`;
 }
@@ -6404,7 +6406,7 @@ route(/^azi$/,()=>{
     const rs=$('[data-reset]',m);if(rs)rs.onclick=async()=>{if(await confirmBox('Reiei provocarea?','Bifele celor 30 de zile se șterg. Jurnalul și zilele de antrenament rămân.','Reiau')){S.plan={start:ymd(),done:{}};save('plan');render()}};
     $('[data-log]',m).onclick=()=>logSheet();
     miniMount(m);
-    const pr=$('[data-proto]',m);if(pr)pr.onclick=()=>{const x=protoItems()[+pr.dataset.proto];if(!x)return;if(x.act==='mini')miniRun(miniToday());else if(x.act==='log')logSheet();else location.hash=x.go};
+    const pr=$('[data-proto]',m);if(pr)pr.onclick=()=>{const x=protoItems()[+pr.dataset.proto];if(!x)return;if(x.act==='mini')miniRun();else if(x.act==='log')logSheet();else location.hash=x.go};
     const l2=$('[data-log2]',m);if(l2)l2.onclick=()=>logSheet();
   }};
 });
@@ -8195,11 +8197,10 @@ render=function(){_render();
 nvgApply();
 
 /* 987-mini.js */
-/* Mini-antrenamentul zilnic de 15 minute (2026-12-12): dry fire cu pistolul, fără muniție, pornit din Azi, pe tot ecranul,
-   cu cronometru, bipuri și voce. Înainte de fiecare pornire trece prin safetyGate (verificarea armei, muniția în altă cameră).
-   Din 2026-12-13 e doar dry fire: fiecare rundă e un exercițiu cu arma, fără efort fizic între ele.
-   Patru variante după lecțiile din modulul Pistolul tactic, prin rotație; azi se poate alege alta.
-   Structura dă exact 15:00: încălzire 4 × 30 s, 11 runde de 40 s lucru + 20 s pauză, revenire 4 × 30 s. */
+/* Antrenamentul zilnic de dry fire cu pistolul, fără muniție, pornit din Azi, pe tot ecranul, cu cronometru, bipuri și voce.
+   Înainte de fiecare pornire trece prin safetyGate (verificarea armei, muniția în altă cameră).
+   Din 2026-12-31 e generator: utilizatorul alege durata și echipamentul, iar exercițiile se compun din cele patru seturi de mai jos
+   (lecțiile din modulul Pistolul tactic). Încălzire 4 × 30 s, (durata − 4) runde de 40 s lucru + 20 s pauză, revenire 4 × 30 s. */
 const MINI_WARM=[
   ['Verificarea zonei','Punctul e pe un perete care ar opri un glonț, nicio muniție în cameră. Spui cu voce tare: „arma e descărcată, încep antrenamentul”.'],
   ['Încheieturi și degete','Rotiri de încheieturi, strângi tare pumnii și deschizi larg degetele. Mâinile pentru priză.'],
@@ -8267,13 +8268,40 @@ const MINI_PLANS={
   ]},
 };
 const MINI_KEYS=['tragaci','scos','reincarcare','stres'];
+const MINI_MINS=[10,15,20,30];
+/* ce cere fiecare exercițiu în afară de armă și punctul de pe perete; fără el, generatorul îl sare */
+const MINI_EQ=[
+  ['toc','Toc',['scos4','scosApasare','scosOrb','scosRapid','intoarcere90','inToc','intoarcere180','scosGenunchi','scosScaun','succesScos','laComanda','pasiLaterali','succesPresiune']],
+  ['mag','Încărcătoare goale',['reincRapida','reincTactica','laBrau','ochiPeZona','bateTrage','nuCade','dubla','reincGenunchi','reincOMana','bateTrageRepede','succesReinc','reincPresiune']],
+  ['pad','Pernă',['scosGenunchi','reincGenunchi']],
+  ['chair','Scaun',['scosScaun']],
+];
 const miniState=()=>S.mini||(S.mini={on:false,days:{},pick:{}});
-const miniDayIdx=(d=new Date())=>Math.floor((d-new Date(2026,0,1))/864e5);
-function miniToday(){const m=miniState(),t=ymd();return m.pick&&m.pick[t]&&MINI_PLANS[m.pick[t]]?m.pick[t]:MINI_KEYS[((miniDayIdx()%MINI_KEYS.length)+MINI_KEYS.length)%MINI_KEYS.length]}
-function miniSteps(key){
-  const p=MINI_PLANS[key],s=[];
+function miniGenState(){const m=miniState();if(!m.gen)m.gen={min:15,eq:{toc:true,mag:true,pad:true,chair:true},day:'',n:0};return m.gen}
+function miniPool(){const seen=new Set(),out=[];
+  MINI_KEYS.forEach(cat=>MINI_PLANS[cat].work.forEach(([n,c],i)=>{const a=MD_OF[cat][i];if(seen.has(a))return;seen.add(a);out.push({n,c,a,cat,end:n==='Încheie pe un succes'})}));return out}
+function miniRand(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function miniShuffle(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/** Antrenamentul de azi: durata și echipamentul alese, exercițiile compuse din toate variantele. Același până apeși „Generează altul”. */
+function miniPlan(){
+  const g=miniGenState(),t=ymd();if(g.day!==t){g.day=t;g.n=0}
+  const seed=[...t+'|'+g.n+'|'+g.min+'|'+MINI_EQ.map(([k])=>g.eq[k]?1:0).join('')].reduce((h,ch)=>Math.imul(h^ch.charCodeAt(0),16777619),2166136261);
+  const rnd=miniRand(seed),miss=new Set(MINI_EQ.filter(([k])=>!g.eq[k]).flatMap(e=>e[2]));
+  const ok=miniPool().filter(x=>!miss.has(x.a)),rounds=g.min-4;
+  const bags={};MINI_KEYS.forEach(c=>bags[c]=ok.filter(x=>x.cat===c&&!x.end));
+  const left={};const refill=c=>{left[c]=miniShuffle(bags[c],rnd)};MINI_KEYS.forEach(refill);
+  const cats=MINI_KEYS.filter(c=>bags[c].length),picks=[];
+  // the categories take turns so every workout mixes trigger, draw, reloads and pressure; a drill repeats only after every allowed one was used
+  for(let i=0;picks.length<rounds-1;i++){if(cats.every(c=>!left[c].length))cats.forEach(refill);const c=cats[i%cats.length];if(left[c].length)picks.push(left[c].pop())}
+  picks.sort((x,y)=>MINI_KEYS.indexOf(x.cat)-MINI_KEYS.indexOf(y.cat));
+  const ends=ok.filter(x=>x.end);picks.push(ends[Math.floor(rnd()*ends.length)]);
+  const used=MINI_KEYS.filter(c=>picks.some(x=>x.cat===c)).map(c=>MINI_PLANS[c].t);
+  return {t:'Dry fire · '+g.min+' min',min:g.min,rounds,sub:used.join(' · '),work:picks};
+}
+function miniSteps(p){
+  const s=[];
   MINI_WARM.forEach(([n,c],i)=>s.push({n,c,sec:30,k:'warm',a:MD_OF.warm[i]}));
-  p.work.forEach(([n,c],i)=>{s.push({n,c,sec:40,k:'work',r:i+1,a:MD_OF[key][i]});s.push({n:'Pauză',c:'Respiră pe nas. Urmează: '+(p.work[i+1]?p.work[i+1][0]:MINI_COOL[0][0])+'.',sec:20,k:'rest'})});
+  p.work.forEach((w,i)=>{s.push({n:w.n,c:w.c,sec:40,k:'work',r:i+1,a:w.a});s.push({n:'Pauză',c:'Respiră pe nas. Urmează: '+(p.work[i+1]?p.work[i+1].n:MINI_COOL[0][0])+'.',sec:20,k:'rest'})});
   MINI_COOL.forEach(([n,c],i)=>s.push({n,c,sec:30,k:'cool',a:MD_OF.cool[i]}));
   return s;
 }
@@ -8282,37 +8310,42 @@ function miniWeek(){const d=new Date(),dow=(d.getDay()+6)%7,mon=new Date(d.getFu
 function miniStreak(){let n=0;const d=new Date();if(!miniState().days[ymd(d)])d.setDate(d.getDate()-1);while(miniState().days[ymd(d)]){n++;d.setDate(d.getDate()-1)}return n}
 const miniDoneToday=()=>!!miniState().days[ymd()];
 
-/** The card on Azi: off → what it is and the switch; on → today's variant, its moves, the week and Start. */
+/** The card on Azi: off → what it is and the switch; on → the generator (duration, kit), today's workout, the week and Start. */
 function miniCardHTML(){
   const m=miniState();
-  if(!m.on)return `<div class="card mini-card"><div class="mini-off"><img class="mk" src="${MARK}" alt=""><div class="sp"><small class="mu">Nou · 15 minute pe zi</small><h3 style="margin-top:2px">Mini-antrenamentul zilnic</h3>
-    <p class="mu" style="margin:6px 0 0">Doar dry fire cu pistolul, fără muniție: trăgaciul, scosul, reîncărcările și presiunea, pe rând. Fiecare rundă e un exercițiu cu arma. Cronometru, bipuri și voce.</p></div></div>
-    <button class="btn blk mt" data-mini-on>${ic('flame','s')} Activează antrenamentul de 15 minute</button></div>`;
-  const key=miniToday(),p=MINI_PLANS[key],done=miniDoneToday(),st=miniStreak();
-  return `<div class="card mini-card${done?'':' hl'}"><div class="mini-h"><span class="ico d">${ic(p.ic)}</span><div class="sp"><small>Mini-antrenament · 15:00</small><h3>${esc(p.t)}</h3><span class="mu" style="font-size:.88rem">${esc(p.sub)}</span></div>
+  if(!m.on)return `<div class="card mini-card"><div class="mini-off"><img class="mk" src="${MARK}" alt=""><div class="sp"><small class="mu">Nou · generator de antrenamente</small><h3 style="margin-top:2px">Antrenamentul de dry fire</h3>
+    <p class="mu" style="margin:6px 0 0">Doar dry fire cu pistolul, fără muniție. Alegi cât timp ai și ce echipament ai la tine, iar aplicația compune antrenamentul din trăgaci, scos, reîncărcări și presiune. Fiecare exercițiu are animația lui. Cronometru, bipuri și voce.</p></div></div>
+    <button class="btn blk mt" data-mini-on>${ic('flame','s')} Activează antrenamentul de dry fire</button></div>`;
+  const g=miniGenState(),p=miniPlan(),done=miniDoneToday(),st=miniStreak();
+  return `<div class="card mini-card${done?'':' hl'}"><div class="mini-h"><span class="ico d">${ic('sight')}</span><div class="sp"><small>Generator · dry fire</small><h3>${esc(p.t)}</h3><span class="mu" style="font-size:.88rem">${esc(p.sub)}</span></div>
     ${done?`<span class="pill ac">${ic('check','s')} Făcut</span>`:''}</div>
-    <div class="chips mt" role="group" aria-label="Varianta de azi">${MINI_KEYS.map(k=>`<button class="chip${k===key?' on':''}" data-mini-pick="${k}">${esc(MINI_PLANS[k].t.split(' ')[0])}</button>`).join('')}</div>
-    <div class="mini-list">${p.work.slice(0,7).map(w=>`<span>${esc(w[0])}</span>`).join('')}<span>+ ${p.work.length-7}</span></div>
+    <small class="mu mini-lbl">Cât timp ai</small>
+    <div class="chips" role="group" aria-label="Durata">${MINI_MINS.map(n=>`<button class="chip${n===g.min?' on':''}" data-mini-min="${n}">${n} min</button>`).join('')}</div>
+    <small class="mu mini-lbl">Ce ai la tine</small>
+    <div class="chips" role="group" aria-label="Echipamentul">${MINI_EQ.map(([k,l])=>`<button class="chip${g.eq[k]?' on':''}" data-mini-eq="${k}" aria-pressed="${g.eq[k]?'true':'false'}">${esc(l)}</button>`).join('')}</div>
+    <div class="mini-list">${p.work.slice(0,7).map(w=>`<span>${esc(w.n)}</span>`).join('')}${p.work.length>7?`<span>+ ${p.work.length-7}</span>`:''}</div>
     <div class="mini-week">${miniWeek().map(d=>`<i class="${d.y?'y':''}${d.t?' t':''}" title="${d.k}">${d.l}</i>`).join('')}</div>
-    <small class="mu" style="display:block;margin-top:8px">${st>1?`${st} zile la rând · `:''}2 min încălzire · 11 runde de 40/20 s · 2 min revenire</small>
-    <small class="mu" style="display:flex;gap:6px;align-items:flex-start;margin-top:6px">${ic('alert','s')}<span>Fără muniție în cameră. Ai nevoie de pistolul descărcat (sau unul de antrenament), toc, 2 încărcătoare goale și un punct pe perete.</span></small>
-    <div class="row mt"><button class="btn ${done?'g':''} sp" data-mini-go>${ic('play','s')} ${done?'Încă o dată':'Începe antrenamentul'}</button><button class="btn g sm" data-mini-off aria-label="Dezactivează">${ic('x','s')}</button></div></div>`;
+    <small class="mu" style="display:block;margin-top:8px">${st>1?`${st} zile la rând · `:''}2 min încălzire · ${p.rounds} runde de 40/20 s · 2 min revenire</small>
+    <small class="mu" style="display:flex;gap:6px;align-items:flex-start;margin-top:6px">${ic('alert','s')}<span>Fără muniție în cameră. Ai nevoie de pistolul descărcat (sau unul de antrenament) și un punct pe perete; restul doar dacă l-ai bifat mai sus.</span></small>
+    <div class="row mt"><button class="btn ${done?'g':''} sp" data-mini-go>${ic('play','s')} ${done?'Încă o dată':'Începe antrenamentul'}</button><button class="btn g sm" data-mini-new aria-label="Generează altul">${ic('redo','s')}</button><button class="btn g sm" data-mini-off aria-label="Dezactivează">${ic('x','s')}</button></div></div>`;
 }
 function miniMount(root){
   const on=$('[data-mini-on]',root);if(on)on.onclick=()=>{miniState().on=true;save('mini');toast('Activat. Îl găsești sus, în Azi, în fiecare zi.');render()};
-  const off=$('[data-mini-off]',root);if(off)off.onclick=async()=>{if(await confirmBox('Dezactivezi mini-antrenamentul?','Zilele făcute rămân. Îl poți activa oricând din Azi.','Dezactivez')){miniState().on=false;save('mini');render()}};
-  $$('[data-mini-pick]',root).forEach(b=>b.onclick=()=>{const m=miniState();m.pick={[ymd()]:b.dataset.miniPick};save('mini');render()});
-  const go=$('[data-mini-go]',root);if(go)go.onclick=()=>miniRun(miniToday());
+  const off=$('[data-mini-off]',root);if(off)off.onclick=async()=>{if(await confirmBox('Dezactivezi antrenamentul de dry fire?','Zilele făcute rămân. Îl poți activa oricând din Azi.','Dezactivez')){miniState().on=false;save('mini');render()}};
+  $$('[data-mini-min]',root).forEach(b=>b.onclick=()=>{miniGenState().min=+b.dataset.miniMin;save('mini');render()});
+  $$('[data-mini-eq]',root).forEach(b=>b.onclick=()=>{const g=miniGenState(),k=b.dataset.miniEq;g.eq[k]=!g.eq[k];save('mini');render()});
+  const nw=$('[data-mini-new]',root);if(nw)nw.onclick=()=>{const g=miniGenState();miniPlan();g.n++;save('mini');toast('Antrenament nou generat.');render()};
+  const go=$('[data-mini-go]',root);if(go)go.onclick=()=>miniRun();
 }
 
 /* ── the runner ── */
 let MINI=null;
-function miniRun(key){safetyGate(()=>miniStart(key),true)}
-function miniStart(key){
-  ac();const steps=miniSteps(key),total=steps.reduce((a,s)=>a+s.sec,0),p=MINI_PLANS[key];
+function miniRun(){safetyGate(()=>miniStart(miniPlan()),true)}
+function miniStart(p){
+  ac();const steps=miniSteps(p),total=steps.reduce((a,s)=>a+s.sec,0);
   const el=document.createElement('div');el.className='mn';el.setAttribute('role','dialog');el.setAttribute('aria-label','Mini-antrenament');
   const C=2*Math.PI*46;
-  el.innerHTML=`<div class="mn-top"><button class="btn g sm" data-mx aria-label="Închide">${ic('x','s')}</button><div class="sp"><small>Mini-antrenament · ${esc(p.t)}</small><b id="mnPhase"></b></div><b id="mnLeft" style="font-variant-numeric:tabular-nums"></b></div>
+  el.innerHTML=`<div class="mn-top"><button class="btn g sm" data-mx aria-label="Închide">${ic('x','s')}</button><div class="sp"><small>${esc(p.t)}</small><b id="mnPhase"></b></div><b id="mnLeft" style="font-variant-numeric:tabular-nums"></b></div>
     <div class="mn-dial"><svg viewBox="0 0 100 100"><defs><linearGradient id="mnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bf"/><stop offset=".5" stop-color="#e6b95c"/><stop offset="1" stop-color="#c99232"/></linearGradient></defs><circle class="tr" cx="50" cy="50" r="46"/><circle class="pg" id="mnArc" cx="50" cy="50" r="46" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="0"/></svg>
       <div class="in"><b id="mnSec">0</b><small id="mnLbl"></small></div></div>
     <div class="mn-demo"><svg id="mnDemo" viewBox="0 0 360 220" role="img" aria-label="Cum se face exercițiul"></svg></div>
@@ -8321,7 +8354,7 @@ function miniStart(key){
     <div class="mn-bar"><div class="prog"><i id="mnTot" style="width:0"></i></div></div>
     <div class="mn-ctl"><button class="btn g" data-mprev aria-label="Exercițiul anterior">${ic('back','s')}</button><button class="btn ember" data-mpause>${ic('pause','s')} Pauză</button><button class="btn g" data-mnext aria-label="Exercițiul următor">${ic('chev','s')}</button></div>`;
   document.body.appendChild(el);document.documentElement.style.overflow='hidden';wake(true);
-  MINI={el,steps,total,key,i:0,left:steps[0].sec,paused:false,last:performance.now(),raf:0,said:-1,beeped:-1,worked:0};
+  MINI={el,steps,total,p,i:0,left:steps[0].sec,paused:false,last:performance.now(),raf:0,said:-1,beeped:-1,worked:0};
   miniShow();MINI.raf=requestAnimationFrame(miniTick);
   $('[data-mx]',el).onclick=miniClose;
   $('[data-mpause]',el).onclick=()=>{MINI.paused=!MINI.paused;MINI.last=performance.now();const b=$('[data-mpause]',el);b.innerHTML=MINI.paused?`${ic('play','s')} Continuă`:`${ic('pause','s')} Pauză`;b.classList.toggle('ember',!MINI.paused);if(MINI.paused)hush();else say(MINI.steps[MINI.i].n)};
@@ -8331,7 +8364,7 @@ function miniStart(key){
 const miniElapsed=()=>MINI.steps.slice(0,MINI.i).reduce((a,s)=>a+s.sec,0)+(MINI.steps[MINI.i].sec-MINI.left);
 function miniJump(d){const n=clamp(MINI.i+d,0,MINI.steps.length-1);if(n===MINI.i&&d>0){miniFinish();return}MINI.i=n;MINI.left=MINI.steps[n].sec;MINI.said=-1;MINI.beeped=-1;miniShow()}
 function miniShow(){
-  const s=MINI.steps[MINI.i],el=MINI.el,kinds={warm:'Încălzire',work:'Runda '+(s.r||'')+' din 11',rest:'Pauză',cool:'Revenire'};
+  const s=MINI.steps[MINI.i],el=MINI.el,kinds={warm:'Încălzire',work:'Runda '+(s.r||'')+' din '+MINI.p.rounds,rest:'Pauză',cool:'Revenire'};
   el.classList.toggle('rest',s.k==='rest');
   $('#mnPhase',el).textContent=s.k==='work'?'Lucru · 40 s':s.k==='rest'?'Odihnă · 20 s':kinds[s.k]+' · 30 s';
   $('#mnKind',el).textContent=kinds[s.k];$('#mnName',el).textContent=s.n;$('#mnCue',el).textContent=s.c;
@@ -8354,20 +8387,20 @@ function miniTick(now){
   MINI.raf=requestAnimationFrame(miniTick);
 }
 function miniFinish(){
-  if(!MINI)return;cancelAnimationFrame(MINI.raf);mdStop();const {el,key,total}=MINI;const mins=Math.round(MINI.worked/60);
+  if(!MINI)return;cancelAnimationFrame(MINI.raf);mdStop();const {el,p,total}=MINI;const mins=Math.round(MINI.worked/60);
   // the day counts only for time actually trained, not for rounds skipped with the arrows
   const full=MINI.worked>=total-60;
-  if(full){const m=miniState();m.days[ymd()]=key;save('mini');logSession('Mini-antrenament',15,'15 minute: '+MINI_PLANS[key].t)}
+  if(full){const m=miniState();m.days[ymd()]='gen';save('mini');logSession('Dry fire',p.min,p.min+' minute: '+p.sub)}
   bell(.3,528);say(full?'Gata. Bravo.':'Oprit.');MINI.paused=true;
   el.classList.remove('rest');
-  el.innerHTML=`<div class="mn-done"><img src="${MARK}" alt="" style="width:120px;margin:0 auto 14px"><div class="big">${full?'15:00':mmss(MINI.worked)}</div>
-    <h2 style="margin-top:10px">${full?'Antrenament încheiat':'Antrenament oprit'}</h2><p class="mu" style="margin-top:8px">${full?`${esc(MINI_PLANS[key].t)}, bifat în Caiet. ${miniStreak()>1?miniStreak()+' zile la rând.':'Mâine vine varianta următoare.'}`:`${mins} minute făcute. Ziua se bifează doar când termini toate cele 15.`}</p>
+  el.innerHTML=`<div class="mn-done"><img src="${MARK}" alt="" style="width:120px;margin:0 auto 14px"><div class="big">${full?mmss(total):mmss(MINI.worked)}</div>
+    <h2 style="margin-top:10px">${full?'Antrenament încheiat':'Antrenament oprit'}</h2><p class="mu" style="margin-top:8px">${full?`${esc(p.t)}, bifat în Caiet. ${miniStreak()>1?miniStreak()+' zile la rând.':'Mâine generezi altul.'}`:`${mins} minute făcute. Ziua se bifează doar când termini tot antrenamentul.`}</p>
     <button class="btn blk mt2" data-mx>Înapoi la Azi</button></div>`;
   $('[data-mx]',el).onclick=()=>{miniClose(true)};
 }
 async function miniClose(force){
   if(!MINI)return;
-  if(force!==true&&MINI.el.querySelector('#mnSec')&&miniElapsed()>5){MINI.paused=true;hush();if(!await confirmBox('Oprești antrenamentul?','Ziua se bifează doar dacă termini cele 15 minute.','Opresc',true)){MINI.paused=false;MINI.last=performance.now();return}}
+  if(force!==true&&MINI.el.querySelector('#mnSec')&&miniElapsed()>5){MINI.paused=true;hush();if(!await confirmBox('Oprești antrenamentul?','Ziua se bifează doar dacă termini tot antrenamentul.','Opresc',true)){MINI.paused=false;MINI.last=performance.now();return}}
   cancelAnimationFrame(MINI.raf);mdStop();hush();wake(false);MINI.el.remove();MINI=null;document.documentElement.style.overflow='';render();
 }
 
